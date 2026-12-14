@@ -1,0 +1,71 @@
+---
+/**
+ * 全站基础布局组件
+ *
+ * TS 学习要点：
+ * 在 Astro 组件里定义 `export interface Props`，可以严格约束外部传入的属性名和类型。
+ * 带 `?` 的属性表示可选（Optional Property），未传时可以使用解构默认值。
+ */
+import "@/styles/global.css";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import { SITE } from "@/config/site";
+
+export interface Props {
+  title?: string;
+  description?: string;
+  /** 宽屏模式（文章详情页带右侧 TOC 目录时开启） */
+  wide?: boolean;
+  /** 禁止搜索引擎索引（用于 unlisted 文章或 404 页面） */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  wide = false,
+  noindex = false,
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE.title}
+      href="/rss.xml"
+    />
+
+    <!-- 首屏渲染前同步初始化亮/暗主题，彻底避免暗色模式下刷新闪烁（FOUC） -->
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem("theme");
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const isDark = stored ? stored === "dark" : prefersDark;
+        document.documentElement.classList.toggle("dark", isDark);
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <Header />
+    <main
+      class:list={[
+        "mx-auto w-full flex-1 px-5 py-10 sm:px-6 sm:py-14",
+        wide ? "max-w-5xl" : "max-w-3xl",
+      ]}
+    >
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

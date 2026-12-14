@@ -1,0 +1,30 @@
+---
+import { SITE } from "@/config/site";
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="border-t border-slate-200/80 py-8 dark:border-slate-800/80">
+  <div
+    class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-5 text-xs text-slate-500 sm:flex-row sm:px-6 dark:text-slate-400"
+  >
+    <p>
+      © {currentYear} {SITE.author} · {SITE.title}
+    </p>
+    <div class="flex items-center gap-4">
+      <a
+        href="/archive"
+        class="transition-colors hover:text-slate-900 dark:hover:text-slate-200"
+      >
+        归档
+      </a>
+      <a
+        href="/rss.xml"
+        class="transition-colors hover:text-slate-900 dark:hover:text-slate-200"
+      >
+        RSS
+      </a>
+      <span>Powered by Astro</span>
+    </div>
+  </div>
+</footer>

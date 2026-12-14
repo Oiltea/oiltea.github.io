@@ -1,0 +1,125 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* 使用 class 策略控制暗色模式（在 <html> 上切换 .dark） */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* KaTeX 数学公式样式 */
+@import "katex/dist/katex.min.css";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family:
+      "Inter",
+      -apple-system,
+      BlinkMacSystemFont,
+      "PingFang SC",
+      "Hiragino Sans GB",
+      "Microsoft YaHei",
+      "Noto Sans SC",
+      sans-serif;
+  }
+
+  body {
+    @apply bg-white text-slate-800 antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-200;
+  }
+
+  /* 锚点跳转时预留顶部导航栏高度 */
+  h1[id],
+  h2[id],
+  h3[id],
+  h4[id] {
+    scroll-margin-top: 5.5rem;
+  }
+}
+
+/* Shiki 双主题代码高亮：暗色模式下切换到 --shiki-dark 变量 */
+html.dark .astro-code,
+html.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+/* 硬核阅读排版细节优化（对标技术博客的长文可读性） */
+.prose {
+  --tw-prose-body: theme(--color-slate-700);
+  --tw-prose-headings: theme(--color-slate-900);
+  --tw-prose-links: theme(--color-blue-600);
+  --tw-prose-code: theme(--color-slate-800);
+  --tw-prose-quotes: theme(--color-slate-600);
+  --tw-prose-quote-borders: theme(--color-slate-300);
+}
+
+.dark .prose {
+  --tw-prose-body: theme(--color-slate-300);
+  --tw-prose-headings: theme(--color-slate-100);
+  --tw-prose-links: theme(--color-sky-400);
+  --tw-prose-code: theme(--color-slate-200);
+  --tw-prose-quotes: theme(--color-slate-400);
+  --tw-prose-quote-borders: theme(--color-slate-700);
+}
+
+/* 行内代码样式（不影响 pre 内的代码块） */
+.prose :not(pre) > code {
+  @apply rounded bg-slate-100 px-1.5 py-0.5 text-[0.875em] font-medium dark:bg-slate-800/90;
+}
+
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: none;
+}
+
+/* 块级数学公式允许横向滚动，避免移动端长公式撑破版面 */
+.prose .katex-display {
+  @apply my-6 overflow-x-auto overflow-y-hidden py-2;
+}
+
+.prose .katex {
+  font-size: 1.05em;
+}
+
+/* 代码块容器与一键复制按钮 */
+.code-block-wrapper {
+  @apply relative my-6;
+}
+
+.code-block-wrapper pre.astro-code {
+  @apply m-0 rounded-xl border border-slate-200/90 px-4 py-4 text-sm leading-relaxed dark:border-slate-800;
+}
+
+.code-copy-btn {
+  @apply absolute top-2.5 right-2.5 rounded-md border border-slate-200 bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-600 opacity-0 backdrop-blur-sm transition-all hover:border-slate-300 hover:text-slate-900 focus:opacity-100 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white;
+}
+
+.code-block-wrapper:hover .code-copy-btn,
+.code-copy-btn[data-copied="true"] {
+  @apply opacity-100;
+}
+
+.code-copy-btn[data-copied="true"] {
+  @apply border-emerald-500/40 text-emerald-600 dark:text-emerald-400;
+}
+
+/* Pagefind 搜索框亮/暗双主题配色 */
+:root {
+  --pagefind-ui-scale: 0.92;
+  --pagefind-ui-primary: #2563eb;
+  --pagefind-ui-text: #1e293b;
+  --pagefind-ui-background: #ffffff;
+  --pagefind-ui-border: #e2e8f0;
+  --pagefind-ui-tag: #f1f5f9;
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 0.75rem;
+}
+
+html.dark {
+  --pagefind-ui-primary: #38bdf8;
+  --pagefind-ui-text: #e2e8f0;
+  --pagefind-ui-background: #0f172a;
+  --pagefind-ui-border: #1e293b;
+  --pagefind-ui-tag: #1e293b;
+}

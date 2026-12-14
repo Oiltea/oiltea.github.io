@@ -1,0 +1,106 @@
+---
+/**
+ * 自动目录组件（TOC）
+ * 接收 Astro `render(post)` 返回的 `headings: MarkdownHeading[]`
+ */
+import type { MarkdownHeading } from "astro";
+
+export interface Props {
+  headings: readonly MarkdownHeading[];
+  /** desktop: 右侧粘性导航 | mobile: 文章顶部折叠目录 */
+  variant?: "desktop" | "mobile";
+}
+
+const { headings, variant = "desktop" } = Astro.props;
+
+// 仅提取 h2 与 h3，保持目录层次克制清晰
+const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{
+  tocItems.length > 0 && variant === "mobile" && (
+    <details class="mb-8 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 lg:hidden dark:border-slate-800 dark:bg-slate-900/50">
+      <summary class="cursor-pointer select-none text-sm font-medium text-slate-800 dark:text-slate-200">
+        文章目录（{tocItems.length} 节）
+      </summary>
+      <ul class="mt-3 space-y-1.5 border-t border-slate-200/80 pt-3 text-sm dark:border-slate-800">
+        {tocItems.map((heading) => (
+          <li class={heading.depth === 3 ? "pl-4" : ""}>
+            <a
+              href={`#${heading.slug}`}
+              class="block py-0.5 text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-sky-400"
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+{
+  tocItems.length > 0 && variant === "desktop" && (
+    <aside aria-label="文章目录" class="hidden lg:block">
+      <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto border-l border-slate-200/80 pl-4 dark:border-slate-800/80">
+        <p class="mb-3 text-xs font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
+          目录
+        </p>
+        <ul class="space-y-1.5 text-sm">
+          {tocItems.map((heading) => (
+            <li class={heading.depth === 3 ? "pl-3" : ""}>
+              <a
+                href={`#${heading.slug}`}
+                data-toc-link={heading.slug}
+                class="toc-link block py-0.5 leading-snug text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+              >
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+  )
+}
+
+<script>
+  // 滚动时高亮当前阅读章节对应的目录项
+  const tocLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>("a[data-toc-link]"),
+  );
+
+  if (tocLinks.length > 0) {
+    const headingElements = tocLinks
+      .map((link) => {
+        const slug = link.dataset.tocLink;
+        return slug ? document.getElementById(slug) : null;
+      })
+      .filter((el): el is HTMLElement => el !== null);
+
+    const setActive = (activeId: string) => {
+      for (const link of tocLinks) {
+        const isCurrent = link.dataset.tocLink === activeId;
+        link.classList.toggle("text-blue-600", isCurrent);
+        link.classList.toggle("dark:text-sky-400", isCurrent);
+        link.classList.toggle("font-medium", isCurrent);
+        link.classList.toggle("text-slate-500", !isCurrent);
+        link.classList.toggle("dark:text-slate-400", !isCurrent);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (visible?.target.id) {
+          setActive(visible.target.id);
+        }
+      },
+      { rootMargin: "-80px 0px -70% 0px", threshold: 0 },
+    );
+
+    for (const el of headingElements) {
+      observer.observe(el);
+    }
+  }
+</script>

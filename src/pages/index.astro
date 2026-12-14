@@ -1,0 +1,55 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostCard from "@/components/PostCard.astro";
+import { SITE } from "@/config/site";
+import { getAllCategories, getPublicPosts } from "@/lib/posts";
+
+const posts = await getPublicPosts();
+const categories = getAllCategories(posts);
+---
+
+<BaseLayout>
+  <!-- 极简站点头 -->
+  <section class="pb-8 border-b border-slate-200/80 dark:border-slate-800/80">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
+      {SITE.title}
+    </h1>
+    <p class="mt-2.5 text-base leading-relaxed text-slate-600 dark:text-slate-400">
+      {SITE.subtitle}
+    </p>
+
+    {
+      categories.length > 0 && (
+        <div class="mt-5 flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-400 dark:text-slate-500">分类：</span>
+          {categories.map((cat) => (
+            <a
+              href={`/categories/${encodeURIComponent(cat.name)}`}
+              class="rounded-full border border-slate-200 px-3 py-1 text-slate-600 transition-colors hover:border-blue-500/40 hover:text-blue-600 dark:border-slate-800 dark:text-slate-300 dark:hover:border-sky-400/40 dark:hover:text-sky-400"
+            >
+              {cat.name}
+              <span class="ml-1 text-slate-400 dark:text-slate-500">{cat.count}</span>
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <!-- 最新文章流 -->
+  <section aria-label="最新文章" class="mt-4">
+    {
+      posts.length === 0 ? (
+        <p class="py-12 text-center text-sm text-slate-500">
+          还没有公开发布的文章。
+        </p>
+      ) : (
+        <div>
+          {posts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>

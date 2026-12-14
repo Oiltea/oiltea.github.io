@@ -1,0 +1,23 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="页面未找到" noindex>
+  <div class="py-20 text-center">
+    <p class="font-mono text-sm font-semibold text-blue-600 dark:text-sky-400">
+      404
+    </p>
+    <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
+      找不到这个页面
+    </h1>
+    <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">
+      链接可能已失效，或者这篇文章目前处于私密状态。
+    </p>
+    <a
+      href="/"
+      class="mt-8 inline-flex items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+    >
+      回到首页
+    </a>
+  </div>
+</BaseLayout>

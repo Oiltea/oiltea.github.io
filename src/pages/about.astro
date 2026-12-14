@@ -1,0 +1,33 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Comments from "@/components/Comments.astro";
+import { SITE } from "@/config/site";
+---
+
+<BaseLayout title="关于与留言板" description={`关于 ${SITE.author} 与 ${SITE.title}`}>
+  <article class="prose prose-slate max-w-none dark:prose-invert">
+    <h1>关于本站</h1>
+    <p>
+      你好，我是 <strong>{SITE.author}</strong>，欢迎来到 <strong>{SITE.title}</strong>。这里是我用来日常记录与分享的个人独立博客。
+    </p>
+
+    <h2>这里会记录什么</h2>
+    <ul>
+      <li><strong>技术笔记</strong>：编程实践、数学推导、工程原理与学习整理。</li>
+      <li><strong>思考感悟</strong>：阅读摘录、观点沉淀与阶段性复盘。</li>
+      <li><strong>生活随笔</strong>：日常趣闻、灵感片段与生活记录。</li>
+    </ul>
+
+    <h2>技术栈与写作理念</h2>
+    <p>
+      本站基于 <strong>Astro + TypeScript + Tailwind CSS</strong> 构建，所有文章均以纯文本 Markdown 存储在本地 Obsidian 笔记库中，与网站代码彻底解耦。
+    </p>
+
+    <h2>留言交流</h2>
+    <p>
+      欢迎在下方留下你的想法、建议，或者只是打个招呼。
+    </p>
+  </article>
+
+  <Comments term="/about" />
+</BaseLayout>

@@ -1,0 +1,228 @@
+---
+/**
+ * 文章详情页（动态静态路由 /posts/[slug]）
+ *
+ * TS 学习要点：
+ * `getStaticPaths()` 是 Astro 静态生成（SSG）的核心函数，
+ * 它返回所有需要预渲染的路由参数 `params` 以及传给页面组件的 `props`。
+ */
+import { render } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import TableOfContents from "@/components/TableOfContents.astro";
+import Comments from "@/components/Comments.astro";
+import {
+  estimateReadingMinutes,
+  formatDate,
+  getPublicPosts,
+  getRoutablePosts,
+  type PostEntry,
+} from "@/lib/posts";
+
+export interface Props {
+  post: PostEntry;
+  prevPost: PostEntry | null;
+  nextPost: PostEntry | null;
+}
+
+export async function getStaticPaths() {
+  const routablePosts = await getRoutablePosts();
+  const publicPosts = await getPublicPosts();
+
+  return routablePosts.map((post) => {
+    // 上下篇导航仅在公开文章中流转，避免意外暴露 unlisted 文章
+    const publicIndex = publicPosts.findIndex((p) => p.id === post.id);
+    const prevPost =
+      publicIndex >= 0 && publicIndex < publicPosts.length - 1
+        ? publicPosts[publicIndex + 1]
+        : null;
+    const nextPost = publicIndex > 0 ? publicPosts[publicIndex - 1] : null;
+
+    return {
+      params: { slug: post.id },
+      props: { post, prevPost, nextPost },
+    };
+  });
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const readingMinutes = estimateReadingMinutes(post.body);
+const isUnlisted = post.data.visibility === "unlisted";
+const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description || post.data.title}
+  wide={hasToc}
+  noindex={isUnlisted}
+>
+  <div
+    class:list={[
+      "mx-auto",
+      hasToc ? "lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-12" : "max-w-3xl",
+    ]}
+  >
+    <!-- 正文主栏：unlisted 文章不加 data-pagefind-body，确保不会被全文搜索索引 -->
+    <article
+      class="min-w-0"
+      data-pagefind-body={isUnlisted ? undefined : ""}
+    >
+      <!-- 文章头部元信息 -->
+      <header class="border-b border-slate-200/80 pb-7 dark:border-slate-800/80">
+        {
+          isUnlisted && (
+            <div class="mb-4 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+              <span>仅凭链接可见（Unlisted）</span>
+            </div>
+          )
+        }
+
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+          <time datetime={post.data.pubDate.toISOString()} class="tabular-nums">
+            {formatDate(post.data.pubDate)}
+          </time>
+          {
+            post.data.updatedDate && (
+              <>
+                <span>·</span>
+                <span>更新于 {formatDate(post.data.updatedDate)}</span>
+              </>
+            )
+          }
+          <span>·</span>
+          <a
+            href={`/categories/${encodeURIComponent(post.data.category)}`}
+            class="font-medium text-slate-700 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-sky-400"
+          >
+            {post.data.category}
+          </a>
+          <span>·</span>
+          <span>约 {readingMinutes} 分钟阅读</span>
+        </div>
+
+        <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
+          {post.data.title}
+        </h1>
+
+        {
+          post.data.description && (
+            <p class="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-400">
+              {post.data.description}
+            </p>
+          )
+        }
+
+        {
+          post.data.tags.length > 0 && (
+            <div class="mt-4 flex flex-wrap gap-2">
+              {post.data.tags.map((tag) => (
+                <a
+                  href={`/tags/${encodeURIComponent(tag)}`}
+                  class="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700"
+                >
+                  #{tag}
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </header>
+
+      <!-- 移动端顶部折叠目录 -->
+      <div class="mt-6">
+        <TableOfContents headings={headings} variant="mobile" />
+      </div>
+
+      <!-- Markdown 正文（含 KaTeX 数学公式与 Shiki 双主题代码高亮） -->
+      <div class="prose prose-slate mt-8 max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-a:no-underline hover:prose-a:underline dark:prose-invert">
+        <Content />
+      </div>
+
+      <!-- 上一篇 / 下一篇导航 -->
+      {
+        (prevPost || nextPost) && (
+          <nav
+            aria-label="相邻文章导航"
+            class="mt-14 grid gap-4 border-t border-slate-200/80 pt-8 sm:grid-cols-2 dark:border-slate-800/80"
+          >
+            {prevPost ? (
+              <a
+                href={`/posts/${prevPost.id}`}
+                class="group rounded-xl border border-slate-200/80 p-4 transition-colors hover:border-blue-500/40 dark:border-slate-800 dark:hover:border-sky-400/40"
+              >
+                <span class="text-xs text-slate-400 dark:text-slate-500">
+                  ← 上一篇
+                </span>
+                <p class="mt-1 text-sm font-medium text-slate-800 transition-colors group-hover:text-blue-600 dark:text-slate-200 dark:group-hover:text-sky-400">
+                  {prevPost.data.title}
+                </p>
+              </a>
+            ) : (
+              <div />
+            )}
+
+            {nextPost && (
+              <a
+                href={`/posts/${nextPost.id}`}
+                class="group rounded-xl border border-slate-200/80 p-4 text-right transition-colors hover:border-blue-500/40 dark:border-slate-800 dark:hover:border-sky-400/40"
+              >
+                <span class="text-xs text-slate-400 dark:text-slate-500">
+                  下一篇 →
+                </span>
+                <p class="mt-1 text-sm font-medium text-slate-800 transition-colors group-hover:text-blue-600 dark:text-slate-200 dark:group-hover:text-sky-400">
+                  {nextPost.data.title}
+                </p>
+              </a>
+            )}
+          </nav>
+        )
+      }
+
+      <!-- 评论区挂载点 -->
+      <Comments term={`/posts/${post.id}`} />
+    </article>
+
+    <!-- 桌面端右侧粘性目录 -->
+    {hasToc && <TableOfContents headings={headings} variant="desktop" />}
+  </div>
+</BaseLayout>
+
+<script>
+  // 为所有 Shiki 代码块自动注入一键复制按钮
+  const codeBlocks = document.querySelectorAll<HTMLPreElement>("pre.astro-code");
+
+  for (const pre of codeBlocks) {
+    if (pre.parentElement?.classList.contains("code-block-wrapper")) continue;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "code-block-wrapper";
+    pre.parentNode?.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "code-copy-btn";
+    button.textContent = "复制";
+    button.setAttribute("aria-label", "复制代码");
+
+    let timer: number | undefined;
+    button.addEventListener("click", async () => {
+      const code = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
+      try {
+        await navigator.clipboard.writeText(code);
+        button.textContent = "已复制 ✓";
+        button.dataset.copied = "true";
+      } catch {
+        button.textContent = "复制失败";
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        button.textContent = "复制";
+        delete button.dataset.copied;
+      }, 1800);
+    });
+
+    wrapper.appendChild(button);
+  }
+</script>

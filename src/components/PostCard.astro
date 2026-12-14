@@ -1,0 +1,66 @@
+---
+import {
+  estimateReadingMinutes,
+  formatDate,
+  type PostEntry,
+} from "@/lib/posts";
+
+export interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+const readingMinutes = estimateReadingMinutes(post.body);
+const postUrl = `/posts/${post.id}`;
+---
+
+<article
+  class="group border-b border-slate-200/80 py-7 first:pt-2 last:border-b-0 dark:border-slate-800/80"
+>
+  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+    <time datetime={post.data.pubDate.toISOString()} class="tabular-nums">
+      {formatDate(post.data.pubDate)}
+    </time>
+    <span>·</span>
+    <a
+      href={`/categories/${encodeURIComponent(post.data.category)}`}
+      class="font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-sky-400"
+    >
+      {post.data.category}
+    </a>
+    <span>·</span>
+    <span>约 {readingMinutes} 分钟</span>
+  </div>
+
+  <h2 class="mt-2.5 text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+    <a
+      href={postUrl}
+      class="transition-colors group-hover:text-blue-600 dark:group-hover:text-sky-400"
+    >
+      {post.data.title}
+    </a>
+  </h2>
+
+  {
+    post.data.description && (
+      <p class="mt-2.5 line-clamp-2 text-sm leading-7 text-slate-600 dark:text-slate-400">
+        {post.data.description}
+      </p>
+    )
+  }
+
+  {
+    post.data.tags.length > 0 && (
+      <div class="mt-3.5 flex flex-wrap gap-2">
+        {post.data.tags.map((tag) => (
+          <a
+            href={`/tags/${encodeURIComponent(tag)}`}
+            class="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800/80 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+          >
+            #{tag}
+          </a>
+        ))}
+      </div>
+    )
+  }
+</article>
