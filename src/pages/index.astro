@@ -4,7 +4,7 @@ import PostCard from "@/components/PostCard.astro";
 import { SITE } from "@/config/site";
 import { getAllCategories, getPublicPosts } from "@/lib/posts";
 
-const posts = await getPublicPosts();
+const posts = (await getPublicPosts()).filter((post) => post.data.category !== "日记");
 const categories = getAllCategories(posts);
 ---
 

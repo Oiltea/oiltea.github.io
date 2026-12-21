@@ -1,0 +1,20 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostCard from "@/components/PostCard.astro";
+import { getPublicPosts } from "@/lib/posts";
+
+const entries = (await getPublicPosts()).filter((post) => post.data.category === "日记");
+---
+
+<BaseLayout title="日记" description="按日期倒序浏览公开日记">
+  <header class="border-b border-slate-200/80 pb-6 dark:border-slate-800/80">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
+      日记
+    </h1>
+  </header>
+  <section aria-label="公开日记" class="mt-4">
+    {entries.length === 0 ? (
+      <p class="py-12 text-center text-sm text-slate-500">还没有公开的日记。</p>
+    ) : entries.map((post) => <PostCard post={post} />)}
+  </section>
+</BaseLayout>

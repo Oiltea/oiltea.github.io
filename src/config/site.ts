@@ -46,6 +46,7 @@ export const SITE: SiteConfig = {
   lang: "zh-CN",
   nav: [
     { label: "文章", href: "/" },
+    { label: "日记", href: "/diary" },
     { label: "归档", href: "/archive" },
     { label: "分类", href: "/categories" },
     { label: "标签", href: "/tags" },

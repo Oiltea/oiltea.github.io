@@ -10,7 +10,7 @@ import { SITE } from "@/config/site";
 import { getPublicPosts } from "@/lib/posts";
 
 export const GET: APIRoute = async (context) => {
-  // 严格只读取公开文章（public & 非草稿），private 与 unlisted 绝不进入 RSS
+  // 严格只读取公开文章（public & 非草稿），私密文章与草稿不进入 RSS
   const posts = await getPublicPosts();
 
   return rss({

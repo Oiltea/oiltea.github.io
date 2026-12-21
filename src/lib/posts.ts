@@ -23,24 +23,11 @@ export interface ArchiveGroup {
   posts: PostEntry[];
 }
 
-/**
- * 判断文章是否允许生成静态详情页（/posts/[slug]）：
- * - private 私密日记：严格过滤，绝不生成页面
- * - draft 草稿：默认不发布
- * - public / unlisted：允许生成详情页
- */
-export function isPostRoutable(post: PostEntry): boolean {
-  if (post.data.draft) return false;
-  return post.data.visibility !== "private";
-}
-
-/**
- * 判断文章是否公开展示在首页、归档、分类、标签、RSS 中：
- * - 仅 visibility === "public" 且非草稿的文章会公开展示
- * - unlisted（仅凭链接访问）与 private（私密）均不出现在列表里
- */
+/** 详情页、列表和订阅使用同一条发布规则。 */
 export function isPostPublic(post: PostEntry): boolean {
-  return !post.data.draft && post.data.visibility === "public";
+  if (post.data.visibility !== "public") return false;
+  if (post.id.startsWith("diary/") && post.data.category !== "日记") return false;
+  return post.data.category === "日记" ? post.data.draft === false : !post.data.draft;
 }
 
 /** 按发布时间从新到旧排序（返回新数组，不修改原数组） */
@@ -48,12 +35,6 @@ function sortByPubDateDesc(posts: readonly PostEntry[]): PostEntry[] {
   return [...posts].sort(
     (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime(),
   );
-}
-
-/** 获取所有允许生成路由的文章（public + unlisted，严格排除 private 与 draft） */
-export async function getRoutablePosts(): Promise<PostEntry[]> {
-  const posts = await getCollection("posts", isPostRoutable);
-  return sortByPubDateDesc(posts);
 }
 
 /** 获取所有公开文章（仅 public 且非 draft） */

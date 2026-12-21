@@ -29,6 +29,9 @@ importers:
       katex:
         specifier: ^0.19.1
         version: 0.19.1
+      mdast-util-from-markdown:
+        specifier: 2.1.0
+        version: 2.1.0
       rehype-katex:
         specifier: ^7.0.1
         version: 7.0.1
@@ -38,6 +41,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
     devDependencies:
       '@astrojs/check':
         specifier: ^0.9.12

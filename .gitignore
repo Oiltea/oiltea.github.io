@@ -24,3 +24,6 @@ Thumbs.db
 
 # Obsidian local workspace & plugin settings (keep notes clean in Git)
 **/.obsidian/
+
+# Windows 笔记库入口，只提交 content 中的发布版本
+/notes

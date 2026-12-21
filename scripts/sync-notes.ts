@@ -1,206 +1,246 @@
 /**
- * 将 Windows Obsidian 笔记目录增量同步到当前博客的 content/ 目录
- *
- * 核心机制：
- * 1. 隐私门禁（默认开启）：自动解析 posts/ 下每篇 .md 的 Frontmatter，
- *    凡是 `visibility: private` 的私密日记一律跳过，绝不进入博客目录和 Git 仓库。
- * 2. 两级增量比对（避免每次全量覆盖）：
- *    - 第一级（元数据快判）：目标文件存在、字节大小一致、且修改时间相差 < 1s → 直接跳过（不读文件内容）
- *    - 第二级（SHA-256 精准兜底）：若时间戳不同但大小相同，比对内容哈希，内容一致仍跳过；仅真正变化时才复制
- *    - 复制后通过 `fs.utimesSync` 保留源文件修改时间，使下次同步直接命中第一级快判
- *
- * 运行方式：pnpm sync:notes（Node 24 原生支持直接运行 TypeScript 文件）
+ * Windows 笔记库是唯一写作目录。按本地开关和上次发布版本生成 content/，
+ * 默认仅更新工作区；--plan 只预览，--push 校验后提交文章并推送 main。
  */
-
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { parse, parseDocument } from "yaml";
+import { fromMarkdown } from "mdast-util-from-markdown";
 
-const PROJECT_ROOT = process.cwd();
-const TARGET_ROOT = path.join(PROJECT_ROOT, "content");
-const SYNC_SUBDIRS = ["posts", "assets"] as const;
-const IGNORED_NAMES = new Set([".obsidian", ".DS_Store", "Thumbs.db", ".git"]);
-const INCLUDE_PRIVATE = process.argv.includes("--include-private");
-
-/** NTFS 与 ext4 之间可能存在毫秒级时间戳精度偏差，留 1 秒容差 */
-const MTIME_TOLERANCE_MS = 1000;
-
-interface SyncStats {
-  added: number;
-  updated: number;
-  unchanged: number;
-  removed: number;
-  skippedPrivate: string[];
-}
-
-/** 从 .env.local 读取环境变量（避免额外引入 dotenv 依赖） */
-function loadEnvLocal(): void {
-  const envPath = path.join(PROJECT_ROOT, ".env.local");
-  if (!fs.existsSync(envPath)) return;
-
-  const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
-    const eqIndex = line.indexOf("=");
-    if (eqIndex === -1) continue;
-
-    const key = line.slice(0, eqIndex).trim();
-    const value = line.slice(eqIndex + 1).trim().replace(/^["']|["']$/g, "");
-    if (key && !(key in process.env)) {
-      process.env[key] = value;
-    }
-  }
-}
-
-/** 解析 Markdown 顶部的 YAML Frontmatter，判断是否为私密文章（visibility: private） */
-function isPrivateMarkdown(filePath: string): boolean {
-  if (!filePath.endsWith(".md")) return false;
-  const content = fs.readFileSync(filePath, "utf8");
-  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!match) return false;
-
-  const frontmatter = match[1];
-  return /^visibility\s*:\s*["']?private["']?\s*$/m.test(frontmatter);
-}
-
-/** 计算文件内容的 SHA-256 摘要（仅在元数据无法直接判定时调用） */
-function hashFile(filePath: string): string {
-  const buffer = fs.readFileSync(filePath);
-  return crypto.createHash("sha256").update(buffer).digest("hex");
-}
-
-/** 复制文件并保留源文件的修改时间，便于下次同步走元数据快判 */
-function copyFilePreserveMtime(srcPath: string, dstPath: string, srcStat: fs.Stats): void {
-  fs.copyFileSync(srcPath, dstPath);
-  fs.utimesSync(dstPath, srcStat.atime, srcStat.mtime);
-}
-
-/** 增量同步单个文件 */
-function syncSingleFile(srcPath: string, dstPath: string, stats: SyncStats): void {
-  const srcStat = fs.statSync(srcPath);
-
-  if (!fs.existsSync(dstPath)) {
-    copyFilePreserveMtime(srcPath, dstPath, srcStat);
-    stats.added += 1;
-    return;
-  }
-
-  const dstStat = fs.statSync(dstPath);
-
-  // 第一级快判：大小一致且时间戳误差在 1 秒内，无需读取内容直接跳过
-  const sameSize = srcStat.size === dstStat.size;
-  const sameMtime = Math.abs(srcStat.mtimeMs - dstStat.mtimeMs) < MTIME_TOLERANCE_MS;
-  if (sameSize && sameMtime) {
-    stats.unchanged += 1;
-    return;
-  }
-
-  // 第二级精准兜底：大小一致但时间戳不同时，用 SHA-256 判断内容是否真改了
-  if (sameSize && hashFile(srcPath) === hashFile(dstPath)) {
-    // 内容一致，仅同步一下修改时间以便下次直接命中第一级快判
-    fs.utimesSync(dstPath, srcStat.atime, srcStat.mtime);
-    stats.unchanged += 1;
-    return;
-  }
-
-  // 文件确实发生变化，覆盖写入
-  copyFilePreserveMtime(srcPath, dstPath, srcStat);
-  stats.updated += 1;
-}
-
-/** 递归增量镜像同步单个目录（source -> target） */
-function mirrorDirectory(
-  sourceDir: string,
-  targetDir: string,
-  stats: SyncStats,
-  checkPrivacy: boolean,
-): void {
-  fs.mkdirSync(targetDir, { recursive: true });
-
-  const rawEntries = fs
-    .readdirSync(sourceDir, { withFileTypes: true })
-    .filter((entry) => !IGNORED_NAMES.has(entry.name));
-
-  // 过滤掉私密 Markdown 文章（默认绝不复制到博客仓库）
-  const allowedEntries = rawEntries.filter((entry) => {
-    if (!checkPrivacy || INCLUDE_PRIVATE || !entry.isFile()) return true;
-    const srcPath = path.join(sourceDir, entry.name);
-    if (isPrivateMarkdown(srcPath)) {
-      stats.skippedPrivate.push(entry.name);
-      return false;
-    }
-    return true;
+/** Git 参数直接传递，兼容中文和含空格的路径。 */
+function git(...args: string[]): string {
+  return execFileSync("git", args, {
+    encoding: "utf8",
+    maxBuffer: 32 * 1024 * 1024,
   });
-
-  const validNames = new Set(allowedEntries.map((entry) => entry.name));
-
-  // 1. 删除目标目录中已不存在或已被改为 private 的旧文件（保留 .gitkeep）
-  for (const targetEntry of fs.readdirSync(targetDir, { withFileTypes: true })) {
-    if (targetEntry.name === ".gitkeep") continue;
-    if (!validNames.has(targetEntry.name)) {
-      fs.rmSync(path.join(targetDir, targetEntry.name), {
-        recursive: true,
-        force: true,
-      });
-      stats.removed += 1;
-    }
-  }
-
-  // 2. 增量同步允许的文件与子目录
-  for (const entry of allowedEntries) {
-    const srcPath = path.join(sourceDir, entry.name);
-    const dstPath = path.join(targetDir, entry.name);
-
-    if (entry.isDirectory()) {
-      mirrorDirectory(srcPath, dstPath, stats, checkPrivacy);
-    } else if (entry.isFile()) {
-      syncSingleFile(srcPath, dstPath, stats);
-    }
-  }
 }
 
-function main(): void {
-  loadEnvLocal();
-
-  const sourceRoot = process.env.NOTES_SOURCE_DIR;
-  if (!sourceRoot) {
-    console.error(
-      "错误：未配置 NOTES_SOURCE_DIR，请在 .env.local 中设置 Windows 笔记目录路径。",
-    );
-    process.exit(1);
+/** 区分文章和附件，拒绝通过符号链接将笔记库外的文件带入公开仓库。 */
+function files(root: string): string[] {
+  if (fs.lstatSync(root).isSymbolicLink())
+    throw Error("不支持目录链接：" + root);
+  const names: string[] = [];
+  for (const entry of fs.readdirSync(root, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    const name = path.relative(root, path.join(entry.parentPath, entry.name));
+    if (entry.isSymbolicLink()) throw Error("目录中不支持符号链接：" + name);
+    if (entry.isFile() && name !== ".gitkeep") names.push(name);
   }
+  return names.sort();
+}
 
-  if (!fs.existsSync(sourceRoot)) {
-    console.error(`错误：找不到源目录 ${sourceRoot}`);
-    process.exit(1);
+/** 用 YAML 解析注释和引号。缺少元数据的普通笔记不发布，非法值阻止本次同步。 */
+function isPublic(text: string, name: string): boolean {
+  const match = text.match(/^\uFEFF?---[ \t]*\r?\n([\s\S]*?)^---[ \t]*\r?$/m);
+  if (!match || match.index !== 0) {
+    if (/^\uFEFF?---/.test(text)) throw Error(name + " 的 Frontmatter 未闭合");
+    return false;
   }
-
-  const stats: SyncStats = {
-    added: 0,
-    updated: 0,
-    unchanged: 0,
-    removed: 0,
-    skippedPrivate: [],
-  };
-
-  for (const subdir of SYNC_SUBDIRS) {
-    const src = path.join(sourceRoot, subdir);
-    const dst = path.join(TARGET_ROOT, subdir);
-    if (fs.existsSync(src)) {
-      mirrorDirectory(src, dst, stats, subdir === "posts");
-    }
+  const data = parse(match[1]) ?? {};
+  if (typeof data !== "object" || Array.isArray(data))
+    throw Error(name + " 的 Frontmatter 无效");
+  // 日记须显式解除草稿。目录内缺少分类时也不能误入文章流。
+  const inDiary = name.startsWith("diary/");
+  const { visibility = "public", draft = inDiary || data.category === "日记" } = data;
+  if (inDiary && draft === false && visibility === "public" && data.category !== "日记")
+    throw Error(name + " 公开前请将 category 设为日记");
+  if (
+    !["public", "private"].includes(visibility) ||
+    typeof draft !== "boolean"
+  ) {
+    throw Error(name + " 的 visibility 或 draft 无效");
   }
+  return visibility === "public" && !draft;
+}
 
-  console.log(`增量同步完成：${sourceRoot} -> ${TARGET_ROOT}`);
-  console.log(
-    `新增 ${stats.added}，更新 ${stats.updated}，未变更跳过 ${stats.unchanged}，清理 ${stats.removed}。`,
+/** 只收录公开正文中实际引用的相对路径附件，防止整个私密附件目录被复制。 */
+function attachments(name: string, text: string): Set<string> {
+  const result = new Set<string>();
+  const tree = fromMarkdown(
+    text.replace(/^---[ \t]*\r?\n[\s\S]*?\n---[ \t]*\r?\n/, ""),
   );
-  if (stats.skippedPrivate.length > 0) {
-    console.log(
-      `已按隐私门禁跳过 ${stats.skippedPrivate.length} 篇私密文章（不会进入 Git）：${stats.skippedPrivate.join(", ")}`,
+  const used = new Set<string>();
+  const definitions = new Map<string, string>();
+  const urls: string[] = [];
+  /** 遍历嵌套图片、链接及引用式链接，代码块中的示例不会触发复制。 */
+  function walk(node: typeof tree | (typeof tree.children)[number]) {
+    if (node.type === "definition") definitions.set(node.identifier, node.url);
+    if (node.type === "imageReference" || node.type === "linkReference")
+      used.add(node.identifier);
+    if (node.type === "link" || node.type === "image") urls.push(node.url);
+    if ("children" in node) node.children.forEach(walk);
+  }
+  walk(tree);
+  for (const id of used)
+    if (definitions.has(id)) urls.push(definitions.get(id)!);
+  for (const url of urls) {
+    if (/^(?:[a-z]+:|\/|#)/i.test(url)) continue;
+    const target = path.posix.join(
+      "posts",
+      path.dirname(name),
+      decodeURIComponent(url.split(/[?#]/)[0]),
     );
+    if (target.startsWith("assets/")) result.add(target);
+  }
+  return result;
+}
+
+/** 先读完整份索引和文章再写盘，避免解析错误导致部分内容被删除。 */
+function sync(vault: string, preview: boolean) {
+  const indexFile = path.join(vault, "publish.yaml");
+  const before = fs.readFileSync(indexFile, "utf8");
+  const index = parseDocument(before);
+  if (
+    index.errors.length ||
+    !index.contents ||
+    !(index.toJS({ mapAsMap: true }) instanceof Map)
+  ) {
+    throw Error(
+      "publish.yaml 应为文件名到 true/false 的映射：" + index.errors.join(),
+    );
+  }
+  for (const [name, value] of index.toJS({ mapAsMap: true })) {
+    if (typeof name !== "string" || typeof value !== "boolean")
+      throw Error("无效的发布开关：" + name);
+  }
+
+  const root = path.join(vault, "posts");
+  if (fs.lstatSync("content").isSymbolicLink())
+    throw Error("content 应为独立发布目录");
+  const local = new Set(
+    files(root).filter(
+      (n) => n.endsWith(".md") && !n.split("/").some((p) => p.startsWith(".")),
+    ),
+  );
+  const ref = "origin/main";
+  const remote = new Set(
+    git("ls-tree", "-r", "--name-only", "-z", ref, "--", "content/posts")
+      .split("\0")
+      .filter((n) => n.endsWith(".md"))
+      .map((n) => n.slice("content/posts/".length)),
+  );
+  const wanted = new Map<string, Buffer>();
+  const assets = new Set<string>();
+  const archiveAssets = new Set<string>();
+  let added = false;
+  for (const name of new Set([...remote, ...local])) {
+    if (index.get(name) === false) continue;
+    // 源文消失时只认远程已发布版本，避免把本地未推送的修改误当作存档。
+    const text = local.has(name)
+      ? fs.readFileSync(path.join(root, name), "utf8")
+      : git("show", ref + ":content/posts/" + name);
+    if (!isPublic(text, name)) continue;
+    if (!index.has(name)) {
+      index.set(name, true);
+      added = true;
+    }
+    if (!local.has(name)) console.log("保留云端版本", name);
+    wanted.set("posts/" + name, Buffer.from(text));
+    for (const asset of attachments(name, text)) {
+      (local.has(name) ? assets : archiveAssets).add(asset);
+    }
+  }
+  const localAssets = new Set(
+    fs.existsSync(path.join(vault, "assets"))
+      ? files(path.join(vault, "assets"))
+      : [],
+  );
+  for (const file of new Set([...assets, ...archiveAssets])) {
+    const data =
+      assets.has(file) && localAssets.has(file.slice(7))
+        ? fs.readFileSync(path.join(vault, file))
+        : execFileSync("git", ["show", ref + ":content/" + file], {
+            maxBuffer: 128 * 1024 * 1024,
+          });
+    wanted.set(file, data);
+  }
+
+  const existing = new Set(
+    ["posts", "assets"].flatMap((folder) =>
+      fs.existsSync("content/" + folder)
+        ? files("content/" + folder).map((name) => folder + "/" + name)
+        : [],
+    ),
+  );
+  const tracked = new Set(git("ls-files", "-z", "--", "content").split("\0"));
+  const dirty = new Set(
+    git("diff", "--name-only", "-z", "HEAD", "--", "content").split("\0"),
+  );
+  const changes = new Map<string, Buffer | undefined>();
+  for (const file of new Set([...existing, ...wanted.keys()])) {
+    const target = "content/" + file;
+    const data = wanted.get(file);
+    if (existing.has(file) && data?.equals(fs.readFileSync(target))) continue;
+    if (
+      existing.has(file) &&
+      (!tracked.has(target) || dirty.has(target)) &&
+      !preview
+    ) {
+      // 未提交的预览副本也可能被再次修改或撤下，保留原文件以便找回。
+      const backup = path.join(
+        git("rev-parse", "--git-dir").trim(),
+        "notes-backup",
+        String(Date.now()),
+        target,
+      );
+      fs.mkdirSync(path.dirname(backup), { recursive: true });
+      fs.copyFileSync(target, backup);
+      console.log("未提交副本已备份到", backup);
+    }
+    console.log(!data ? "撤下" : existing.has(file) ? "更新" : "新增", file);
+    changes.set(target, data);
+  }
+  if (!changes.size) console.log("发布副本无文件变化");
+  if (preview) return;
+  if (fs.readFileSync(indexFile, "utf8") !== before)
+    throw Error("索引刚被修改，请重新执行");
+  if (added) {
+    const tmp = indexFile + "." + process.pid + ".tmp";
+    fs.writeFileSync(tmp, index.toString(), { flag: "wx" });
+    fs.renameSync(tmp, indexFile);
+  }
+  for (const [file, data] of changes) {
+    if (!data) fs.unlinkSync(file);
+    else {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, data);
+    }
   }
 }
 
+/** 推送前刷新远端基线，避开用户暂存的源码，禁止强推。 */
+function main() {
+  const mode = process.argv[2] ?? "--sync";
+  if (!["--plan", "--sync", "--push"].includes(mode))
+    throw Error("未知操作：" + mode);
+  if (fs.existsSync(".env.local")) process.loadEnvFile(".env.local");
+  const vault = fs.realpathSync(process.env.NOTES_SOURCE_DIR || "notes");
+  if (mode === "--push") {
+    if (git("branch", "--show-current").trim() !== "main")
+      throw Error("请在 main 发布");
+    git("fetch", "origin", "main");
+    if (git("rev-parse", "origin/main") !== git("rev-parse", "HEAD")) {
+      throw Error("main 与远端不一致，请先检查 git status 并同步已有提交。");
+    }
+  }
+  sync(vault, mode === "--plan");
+  if (mode !== "--push") return;
+  const dirs = ["content/posts", "content/assets"];
+  if (git("status", "--porcelain", "--", ...dirs)) {
+    for (const script of ["check", "build"])
+      execFileSync("pnpm", [script], { stdio: "inherit" });
+    const managed = dirs.filter(
+      (d) => fs.existsSync(d) || git("ls-files", "--", d),
+    );
+    git("add", "-A", "--", ...managed);
+    if (git("diff", "--cached", "--name-only", "--", ...managed)) {
+      git("commit", "--only", "-m", "post: 更新博客发布内容", "--", ...managed);
+    }
+  }
+  git("push", "origin", "main");
+  console.log("已同步 origin/main，网站部署进度请查看 GitHub Actions。");
+}
 main();

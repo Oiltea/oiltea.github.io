@@ -53,7 +53,7 @@ Windows 版 Obsidian 基于 Electron，启动时会对仓库目录调用 Node.js
 
 1. **纯 Markdown 笔记主库放在 Windows 磁盘**（例如 `D:\AccumulateMore\MyBlogNotes`），用 Windows 原生 Obsidian 丝滑写作（支持插件、中文输入法与模板）。
 2. **博客源码与 `node_modules` 留在 WSL2**（`~/myblog`），享受 Linux 原生构建速度。
-3. 通过一个 TypeScript 同步脚本 `pnpm sync:notes`，将 Windows 笔记目录单向镜像同步到 WSL2 项目的 `content/` 中，并顺手拦截所有私密日记。
+3. 在 WSL2 中通过 `notes` 符号链接直接编辑 Windows 笔记。用 `pnpm push:notes` 将精选的公开文章发布到 GitHub，`content/` 只存发布副本。
 
 ---
 
@@ -139,7 +139,7 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
-export const VISIBILITY_VALUES = ["public", "private", "unlisted"] as const;
+export const VISIBILITY_VALUES = ["public", "private"] as const;
 
 const posts = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./content/posts" }),
@@ -159,21 +159,20 @@ export const collections = { posts };
 ```
 
 3. **`src/lib/posts.ts`**：封装统一查询层，实现严格的可见性规则：
-   - `isPostRoutable(post)`：过滤 `draft === true` 与 `visibility === "private"`，决定哪些文章允许生成 `/posts/[slug]` 页面。
-   - `isPostPublic(post)`：仅放行 `visibility === "public"` 且非草稿的文章，供首页、归档、分类、标签与 RSS 使用。
+   - 详情页、首页、归档、分类、标签和 RSS 统一使用 `isPostPublic(post)`，只收录 `visibility === "public"` 且非草稿的文章。
 
 ### 第三步：私密日记双重防线
 
 为了让公开的 GitHub Pages 仓库绝不泄露私密日记，我们设置了两道独立防线：
 
-1. **物理门禁（`scripts/sync-notes.ts`）**：同步 Windows Obsidian 笔记时，自动解析每篇 `.md` 的 Frontmatter；凡是 `visibility: private` 的文件一律跳过，**压根不复制进 WSL2 的 `content/posts/`**（如果旧文章被改为 `private`，同步时还会自动删除旧副本）。
+1. **物理门禁（`scripts/sync-notes.ts`）**：同步 Windows Obsidian 笔记时，自动解析每篇 `.md` 的 Frontmatter；私密文章和草稿都会撤下。笔记库根目录的 `publish.yaml` 按文件相对路径保存发布开关。只删笔记时保留上次发布的版本，只有明确设为 `false` 才会在原文缺失时撤下。
 2. **构建过滤（`src/lib/posts.ts`）**：即便有 `private` 文件意外出现在目录里，Astro 构建阶段也不会为它生成 HTML、RSS、Sitemap 或 Pagefind 索引。
 
 ### 第四步：布局、排版与核心页面
 
 - **`BaseLayout.astro`**：在 `<head>` 中注入同步 `is:inline` 脚本，在页面绘制前读取 `localStorage` 与系统配色偏好，切换 `<html class="dark">`，彻底消除暗黑模式刷新白屏闪烁（FOUC）。
 - **`[slug].astro`（文章详情页）**：
-  - 通过 `getStaticPaths()` 在编译期预生成所有公开与 `unlisted` 文章路由；
+  - 通过 `getStaticPaths()` 在编译期只为公开且非草稿的文章生成路由；
   - 桌面端左侧正文 + 右侧粘性自动目录（`TableOfContents.astro`，配合 `IntersectionObserver` 滚动高亮当前章节），移动端自动切换为顶部折叠目录；
   - 轻量前端脚本为每个 Shiki 代码块注入悬停**一键复制按钮**；
   - 仅为公开文章添加 `data-pagefind-body` 属性，控制 Pagefind 精确索引范围。
@@ -190,7 +189,9 @@ export const collections = { posts };
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview --host",
     "check": "astro check",
-    "sync:notes": "node scripts/sync-notes.ts"
+    "sync:notes": "node scripts/sync-notes.ts",
+    "plan:notes": "node scripts/sync-notes.ts --plan",
+    "push:notes": "node scripts/sync-notes.ts --push"
   }
 }
 ```

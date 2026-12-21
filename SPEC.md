@@ -8,10 +8,10 @@
 ## 2. 核心功能需求
 1. **内容与网站彻底解耦（最高优先级）**
    - 所有文章以纯文本 `Markdown (.md)` + `YAML Frontmatter` 形式独立存放在清晰的内容目录中，不把文章锁死在数据库里。
-   - 方便日常使用 Windows 端的 Obsidian（通过 `\\wsl.localhost\...`）直接写作和整理，方便未来随时迁移到其他平台或直接喂给大模型构建个人 AI 知识库（RAG）。
+   - Windows Obsidian 和 WSL 的 `notes` 符号链接共用一份笔记库。只在 `notes/posts/` 写作，`content/` 为发布副本。库根目录 `publish.yaml` 以相对路径为键；false 撤下，源文件缺失且未禁用时保留 origin/main 版本。用 `pnpm plan:notes` 预览，`pnpm push:notes` 发布。
 2. **多题材与私密日记控制**
    - 内容涵盖：技术分享、思考感悟、趣闻随笔、私密日记等（支持 `category` 分类与 `tags` 多标签体系）。
-   - **可见性控制**：Frontmatter 中定义 `visibility: "public" | "private" | "unlisted"`（或 `draft` 状态）。公网构建时**默认严格过滤 `private` 私密日记**，确保本地同一个笔记库既能写私密日记，又不会误发到公网（后续可按需扩展单篇密码加密或 SSR 鉴权查看）。
+   - **可见性控制**：Frontmatter 中定义 `visibility: "public" | "private"`，仅发布公开且非草稿的文章。公网构建时**默认严格过滤 `private` 私密日记**，确保本地同一个笔记库既能写私密日记，又不会误发到公网（后续可按需扩展单篇密码加密或 SSR 鉴权查看）。
 3. **硬核排版与阅读体验**
    - **数学公式**：支持行内与块级 LaTeX 数学公式渲染（`remark-math` + `rehype-katex`）。
    - **代码高亮**：使用 Astro 内置 `Shiki`，支持双主题（亮/暗色）与代码块一键复制。

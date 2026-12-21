@@ -1,6 +1,6 @@
 ---
 /**
- * 文章详情页（动态静态路由 /posts/[slug]）
+ * 文章详情页（动态静态路由 /posts/[...slug]）
  *
  * TS 学习要点：
  * `getStaticPaths()` 是 Astro 静态生成（SSG）的核心函数，
@@ -14,7 +14,6 @@ import {
   estimateReadingMinutes,
   formatDate,
   getPublicPosts,
-  getRoutablePosts,
   type PostEntry,
 } from "@/lib/posts";
 
@@ -25,17 +24,11 @@ export interface Props {
 }
 
 export async function getStaticPaths() {
-  const routablePosts = await getRoutablePosts();
-  const publicPosts = await getPublicPosts();
+  const posts = await getPublicPosts();
 
-  return routablePosts.map((post) => {
-    // 上下篇导航仅在公开文章中流转，避免意外暴露 unlisted 文章
-    const publicIndex = publicPosts.findIndex((p) => p.id === post.id);
-    const prevPost =
-      publicIndex >= 0 && publicIndex < publicPosts.length - 1
-        ? publicPosts[publicIndex + 1]
-        : null;
-    const nextPost = publicIndex > 0 ? publicPosts[publicIndex - 1] : null;
+  return posts.map((post, index) => {
+    const prevPost = posts[index + 1] ?? null;
+    const nextPost = posts[index - 1] ?? null;
 
     return {
       params: { slug: post.id },
@@ -47,7 +40,6 @@ export async function getStaticPaths() {
 const { post, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
 const readingMinutes = estimateReadingMinutes(post.body);
-const isUnlisted = post.data.visibility === "unlisted";
 const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
@@ -55,7 +47,6 @@ const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
   title={post.data.title}
   description={post.data.description || post.data.title}
   wide={hasToc}
-  noindex={isUnlisted}
 >
   <div
     class:list={[
@@ -63,21 +54,9 @@ const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
       hasToc ? "lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-12" : "max-w-3xl",
     ]}
   >
-    <!-- 正文主栏：unlisted 文章不加 data-pagefind-body，确保不会被全文搜索索引 -->
-    <article
-      class="min-w-0"
-      data-pagefind-body={isUnlisted ? undefined : ""}
-    >
+    <article class="min-w-0" data-pagefind-body>
       <!-- 文章头部元信息 -->
       <header class="border-b border-slate-200/80 pb-7 dark:border-slate-800/80">
-        {
-          isUnlisted && (
-            <div class="mb-4 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-              <span>仅凭链接可见（Unlisted）</span>
-            </div>
-          )
-        }
-
         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
           <time datetime={post.data.pubDate.toISOString()} class="tabular-nums">
             {formatDate(post.data.pubDate)}
