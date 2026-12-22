@@ -12,7 +12,7 @@ visibility: public
 draft: false
 ---
 
-这篇文章完整记录了我从零搭建「个人空间」的全过程——从环境与技术栈选型、一步步编写核心配置文件与页面代码，到接入免维护评论区并免费部署到 `https://optiany.github.io`。
+这篇文章完整记录了我从零搭建「个人空间」的全过程——从环境与技术栈选型、一步步编写核心配置文件与页面代码，到接入免维护评论区并免费部署到 `https://oiltea.github.io`。
 
 ---
 
@@ -102,7 +102,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 
 export default defineConfig({
-  site: "https://optiany.github.io",
+  site: "https://oiltea.github.io",
   integrations: [
     sitemap({
       filter: (page) => !page.endsWith("/search/") && !page.endsWith("/404/"),
@@ -204,7 +204,7 @@ export const collections = { posts };
 
 为了让评论区零服务器、零运维，选用基于 GitHub Discussions 的 **Giscus**：
 
-1. 在 GitHub 单独新建一个公开仓库（如 `optiany/blog-comments`），与博客代码仓库解耦，方便未来任意迁移。
+1. 在 GitHub 单独新建一个公开仓库（如 `Oiltea/blog-comments`），与博客代码仓库解耦，方便未来任意迁移。
 2. 在该仓库的 `Settings -> General -> Features` 中开启 **Discussions**。
 3. 访问 `https://github.com/apps/giscus` 安装官方 App 并授权给评论仓库。
 4. 打开 `https://giscus.app/zh-CN`，输入仓库名，映射关系选 **pathname**、分类选 **Announcements**，拿到 `data-repo`、`data-repo-id`、`data-category`、`data-category-id` 填入 `src/config/site.ts`。
@@ -214,7 +214,7 @@ export const collections = { posts };
 
 ## 5. 免费自动部署到 GitHub Pages
 
-### (1). 为什么仓库名要叫 `optiany.github.io`？
+### (1). 为什么仓库名要叫 `oiltea.github.io`？
 
 GitHub Pages 约定：与你用户名同名的公开仓库 `<username>.github.io` 会自动分配干净的根域名 `https://<username>.github.io/`，无需给全站路径加子目录前缀。
 
@@ -229,21 +229,21 @@ GitHub Pages 约定：与你用户名同名的公开仓库 `<username>.github.io
 
 ### (3). 首次上线步骤
 
-1. 在 GitHub 新建空的公开仓库 `optiany.github.io`（不要勾选 README / `.gitignore`）。
+1. 在 GitHub 新建空的公开仓库 `oiltea.github.io`（不要勾选 README / `.gitignore`）。
 2. 进入仓库 **Settings -> Pages -> Build and deployment**，将 **Source** 改为 **GitHub Actions**。
 3. 为 WSL2 配置 GitHub **SSH 公钥**（`ssh-keygen -t ed25519` 生成公钥并添加到 GitHub Settings -> SSH keys），相比 HTTPS Token 可永久免密码且自带推送 `.github/workflows/` 的权限。
 4. 本地提交并推送：
 
 ```bash
-git config --global user.name "optiany"
+git config --global user.name "Oiltea"
 git branch -M main
 git add .
-git commit -m "feat: initialize optian personal blog"
-git remote add origin git@github.com:optiany/optiany.github.io.git
+git commit -m "feat: initialize Oiltea personal blog"
+git remote add origin git@github.com:Oiltea/oiltea.github.io.git
 git push -u origin main
 ```
 
-等待仓库 **Actions** 页面出现绿色对勾 ✅，打开 `https://optiany.github.io`，整套个人独立博客即正式上线！
+等待仓库 **Actions** 页面出现绿色对勾 ✅，打开 `https://oiltea.github.io`，整套个人独立博客即正式上线！
 
 ---
 

@@ -7,7 +7,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 
 export default defineConfig({
-  site: "https://optiany.github.io",
+  site: "https://oiltea.github.io",
   integrations: [
     sitemap({
       // 搜索页与 404 不进入 Sitemap

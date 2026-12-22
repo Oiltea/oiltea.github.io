@@ -41,8 +41,8 @@ export const SITE: SiteConfig = {
   title: "袁乐天的个人空间",
   subtitle: "技术笔记、思考感悟、生活随笔",
   description: "个人博客，用于日常记录与分享技术笔记、思考感悟、生活随笔",
-  author: "optian",
-  siteUrl: "https://optiany.github.io",
+  author: "Oiltea",
+  siteUrl: "https://oiltea.github.io",
   lang: "zh-CN",
   nav: [
     { label: "文章", href: "/" },
@@ -54,7 +54,7 @@ export const SITE: SiteConfig = {
   ],
   comments: {
     provider: "giscus",
-    giscusRepo: "optiany/blog-comments",
+    giscusRepo: "Oiltea/blog-comments",
     giscusRepoId: "R_kgDOWSfiFw",
     giscusCategory: "Announcements",
     giscusCategoryId: "DIC_kwDOWSfiF84DNaMN",
