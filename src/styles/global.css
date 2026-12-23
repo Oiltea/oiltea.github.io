@@ -7,6 +7,13 @@
 /* KaTeX 数学公式样式 */
 @import "katex/dist/katex.min.css";
 
+@theme {
+  --color-tea: #27684f;
+  --color-mint: #91d4b1;
+  --color-paper: #fcfbf7;
+  --color-ink: #111c1a;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -22,7 +29,7 @@
   }
 
   body {
-    @apply bg-white text-slate-800 antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-200;
+    @apply bg-paper text-slate-800 antialiased transition-colors duration-200 dark:bg-ink dark:text-slate-200;
   }
 
   /* 锚点跳转时预留顶部导航栏高度 */
@@ -46,9 +53,10 @@ html.dark .astro-code span {
 
 /* 硬核阅读排版细节优化（对标技术博客的长文可读性） */
 .prose {
+  overflow-wrap: anywhere;
   --tw-prose-body: theme(--color-slate-700);
   --tw-prose-headings: theme(--color-slate-900);
-  --tw-prose-links: theme(--color-blue-600);
+  --tw-prose-links: theme(--color-tea);
   --tw-prose-code: theme(--color-slate-800);
   --tw-prose-quotes: theme(--color-slate-600);
   --tw-prose-quote-borders: theme(--color-slate-300);
@@ -57,7 +65,7 @@ html.dark .astro-code span {
 .dark .prose {
   --tw-prose-body: theme(--color-slate-300);
   --tw-prose-headings: theme(--color-slate-100);
-  --tw-prose-links: theme(--color-sky-400);
+  --tw-prose-links: theme(--color-mint);
   --tw-prose-code: theme(--color-slate-200);
   --tw-prose-quotes: theme(--color-slate-400);
   --tw-prose-quote-borders: theme(--color-slate-700);
@@ -72,6 +80,7 @@ html.dark .astro-code span {
 .prose :not(pre) > code::after {
   content: none;
 }
+
 
 /* 块级数学公式允许横向滚动，避免移动端长公式撑破版面 */
 .prose .katex-display {
@@ -107,7 +116,7 @@ html.dark .astro-code span {
 /* Pagefind 搜索框亮/暗双主题配色 */
 :root {
   --pagefind-ui-scale: 0.92;
-  --pagefind-ui-primary: #2563eb;
+  --pagefind-ui-primary: var(--color-tea);
   --pagefind-ui-text: #1e293b;
   --pagefind-ui-background: #ffffff;
   --pagefind-ui-border: #e2e8f0;
@@ -117,7 +126,7 @@ html.dark .astro-code span {
 }
 
 html.dark {
-  --pagefind-ui-primary: #38bdf8;
+  --pagefind-ui-primary: var(--color-mint);
   --pagefind-ui-text: #e2e8f0;
   --pagefind-ui-background: #0f172a;
   --pagefind-ui-border: #1e293b;

@@ -1,4 +1,5 @@
 ---
+import DiaryNotice from "@/components/DiaryNotice.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PostCard from "@/components/PostCard.astro";
 import { getAllCategories, getPublicPosts, type PostEntry } from "@/lib/posts";
@@ -28,7 +29,7 @@ const { category, posts } = Astro.props;
   <header class="border-b border-slate-200/80 pb-6 dark:border-slate-800/80">
     <a
       href="/categories"
-      class="text-xs text-slate-500 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-sky-400"
+      class="text-xs text-slate-500 transition-colors hover:text-tea dark:text-slate-400 dark:hover:text-mint"
     >
       ← 返回全部分类
     </a>
@@ -38,6 +39,7 @@ const { category, posts } = Astro.props;
     <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
       共 {posts.length} 篇文章
     </p>
+    {category === "日记" && <DiaryNotice />}
   </header>
 
   <section class="mt-4">

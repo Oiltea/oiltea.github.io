@@ -28,7 +28,7 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
           <li class={heading.depth === 3 ? "pl-4" : ""}>
             <a
               href={`#${heading.slug}`}
-              class="block py-0.5 text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-sky-400"
+              class="block py-0.5 text-slate-600 transition-colors hover:text-tea dark:text-slate-400 dark:hover:text-mint"
             >
               {heading.text}
             </a>
@@ -81,8 +81,8 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
     const setActive = (activeId: string) => {
       for (const link of tocLinks) {
         const isCurrent = link.dataset.tocLink === activeId;
-        link.classList.toggle("text-blue-600", isCurrent);
-        link.classList.toggle("dark:text-sky-400", isCurrent);
+        link.classList.toggle("text-tea", isCurrent);
+        link.classList.toggle("dark:text-mint", isCurrent);
         link.classList.toggle("font-medium", isCurrent);
         link.classList.toggle("text-slate-500", !isCurrent);
         link.classList.toggle("dark:text-slate-400", !isCurrent);
