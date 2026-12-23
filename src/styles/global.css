@@ -8,10 +8,8 @@
 @import "katex/dist/katex.min.css";
 
 @theme {
-  --color-tea: #27684f;
-  --color-mint: #91d4b1;
-  --color-paper: #fcfbf7;
-  --color-ink: #111c1a;
+  --color-tea: #875026;
+  --color-crema: #f2c07e;
 }
 
 @layer base {
@@ -29,7 +27,7 @@
   }
 
   body {
-    @apply bg-paper text-slate-800 antialiased transition-colors duration-200 dark:bg-ink dark:text-slate-200;
+    @apply bg-white text-slate-800 antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-200;
   }
 
   /* 锚点跳转时预留顶部导航栏高度 */
@@ -65,7 +63,7 @@ html.dark .astro-code span {
 .dark .prose {
   --tw-prose-body: theme(--color-slate-300);
   --tw-prose-headings: theme(--color-slate-100);
-  --tw-prose-links: theme(--color-mint);
+  --tw-prose-links: theme(--color-crema);
   --tw-prose-code: theme(--color-slate-200);
   --tw-prose-quotes: theme(--color-slate-400);
   --tw-prose-quote-borders: theme(--color-slate-700);
@@ -126,7 +124,7 @@ html.dark .astro-code span {
 }
 
 html.dark {
-  --pagefind-ui-primary: var(--color-mint);
+  --pagefind-ui-primary: var(--color-crema);
   --pagefind-ui-text: #e2e8f0;
   --pagefind-ui-background: #0f172a;
   --pagefind-ui-border: #1e293b;

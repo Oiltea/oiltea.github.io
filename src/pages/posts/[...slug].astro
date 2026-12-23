@@ -73,7 +73,7 @@ const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
           <span>·</span>
           <a
             href={`/categories/${encodeURIComponent(post.data.category)}`}
-            class="font-medium text-slate-700 transition-colors hover:text-tea dark:text-slate-300 dark:hover:text-mint"
+            class="font-medium text-slate-700 transition-colors hover:text-tea dark:text-slate-300 dark:hover:text-crema"
           >
             {post.data.category}
           </a>
@@ -130,12 +130,12 @@ const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
             {prevPost ? (
               <a
                 href={`/posts/${prevPost.id}`}
-                class="group rounded-xl border border-slate-200/80 p-4 transition-colors hover:border-tea/40 dark:border-slate-800 dark:hover:border-mint/40"
+                class="group rounded-xl border border-slate-200/80 p-4 transition-colors hover:border-tea/40 dark:border-slate-800 dark:hover:border-crema/40"
               >
                 <span class="text-xs text-slate-400 dark:text-slate-500">
                   ← 上一篇
                 </span>
-                <p class="mt-1 text-sm font-medium text-slate-800 transition-colors group-hover:text-tea dark:text-slate-200 dark:group-hover:text-mint">
+                <p class="mt-1 text-sm font-medium text-slate-800 transition-colors group-hover:text-tea dark:text-slate-200 dark:group-hover:text-crema">
                   {prevPost.data.title}
                 </p>
               </a>
@@ -146,12 +146,12 @@ const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
             {nextPost && (
               <a
                 href={`/posts/${nextPost.id}`}
-                class="group rounded-xl border border-slate-200/80 p-4 text-right transition-colors hover:border-tea/40 dark:border-slate-800 dark:hover:border-mint/40"
+                class="group rounded-xl border border-slate-200/80 p-4 text-right transition-colors hover:border-tea/40 dark:border-slate-800 dark:hover:border-crema/40"
               >
                 <span class="text-xs text-slate-400 dark:text-slate-500">
                   下一篇 →
                 </span>
-                <p class="mt-1 text-sm font-medium text-slate-800 transition-colors group-hover:text-tea dark:text-slate-200 dark:group-hover:text-mint">
+                <p class="mt-1 text-sm font-medium text-slate-800 transition-colors group-hover:text-tea dark:text-slate-200 dark:group-hover:text-crema">
                   {nextPost.data.title}
                 </p>
               </a>
