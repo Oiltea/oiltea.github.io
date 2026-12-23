@@ -7,24 +7,24 @@ const tags = getAllTags(posts);
 ---
 
 <BaseLayout title="标签" description="按标签聚合浏览全部文章">
-  <header class="border-b border-slate-200/80 pb-6 dark:border-slate-800/80">
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
+  <header class="border-b border-stone-200/80 pb-6 dark:border-stone-800/80">
+    <h1 class="font-serif text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-100">
       标签
     </h1>
-    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+    <p class="mt-2 text-sm text-stone-600 dark:text-stone-400">
       共 {tags.length} 个标签。
     </p>
   </header>
 
-  <div class="mt-8 flex flex-wrap gap-3">
+  <div class="mt-8 flex flex-wrap gap-2.5">
     {
       tags.map((tag) => (
         <a
           href={`/tags/${encodeURIComponent(tag.name)}`}
-          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/70 px-3.5 py-2 text-sm text-slate-700 transition-colors hover:border-tea/40 hover:text-tea dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-300 dark:hover:border-crema/40 dark:hover:text-crema"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200/85 bg-white/75 px-3.5 py-2 text-sm text-stone-700 shadow-[0_1px_2px_rgba(28,25,23,0.02)] transition-all hover:-translate-y-px hover:border-tea/40 hover:bg-white hover:text-tea dark:border-stone-800 dark:bg-stone-900/55 dark:text-stone-300 dark:shadow-none dark:hover:border-crema/40 dark:hover:bg-stone-900 dark:hover:text-crema"
         >
           <span>#{tag.name}</span>
-          <span class="text-xs tabular-nums text-slate-400 dark:text-slate-500">
+          <span class="font-mono text-xs tabular-nums text-stone-400 dark:text-stone-500">
             {tag.count}
           </span>
         </a>

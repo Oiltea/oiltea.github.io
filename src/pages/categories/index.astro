@@ -7,11 +7,11 @@ const categories = getAllCategories(posts);
 ---
 
 <BaseLayout title="分类" description="按题材分类浏览全部文章">
-  <header class="border-b border-slate-200/80 pb-6 dark:border-slate-800/80">
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
+  <header class="border-b border-stone-200/80 pb-6 dark:border-stone-800/80">
+    <h1 class="font-serif text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-100">
       分类
     </h1>
-    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+    <p class="mt-2 text-sm text-stone-600 dark:text-stone-400">
       共 {categories.length} 个分类，涵盖技术笔记、思考感悟与生活随笔。
     </p>
   </header>
@@ -21,12 +21,12 @@ const categories = getAllCategories(posts);
       categories.map((cat) => (
         <a
           href={`/categories/${encodeURIComponent(cat.name)}`}
-          class="group flex items-center justify-between rounded-xl border border-slate-200/80 p-5 transition-colors hover:border-tea/40 dark:border-slate-800 dark:hover:border-crema/40"
+          class="group flex items-center justify-between rounded-xl border border-stone-200/85 bg-white/75 p-5 shadow-[0_1px_2px_rgba(28,25,23,0.03)] transition-all hover:-translate-y-px hover:border-tea/40 hover:bg-white dark:border-stone-800 dark:bg-stone-900/50 dark:shadow-none dark:hover:border-crema/40 dark:hover:bg-stone-900/80"
         >
-          <span class="text-base font-semibold text-slate-800 transition-colors group-hover:text-tea dark:text-slate-200 dark:group-hover:text-crema">
+          <span class="text-base font-semibold text-stone-800 transition-colors group-hover:text-tea dark:text-stone-200 dark:group-hover:text-crema">
             {cat.name}
           </span>
-          <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+          <span class="rounded-full bg-stone-100 px-2.5 py-0.5 font-mono text-xs tabular-nums text-stone-600 dark:bg-stone-800 dark:text-stone-400">
             {cat.count} 篇
           </span>
         </a>

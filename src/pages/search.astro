@@ -3,11 +3,11 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
 <BaseLayout title="搜索" description="全站静态全文检索（由 Pagefind 驱动）">
-  <header class="border-b border-slate-200/80 pb-6 dark:border-slate-800/80">
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
+  <header class="border-b border-stone-200/80 pb-6 dark:border-stone-800/80">
+    <h1 class="font-serif text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-100">
       站内搜索
     </h1>
-    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+    <p class="mt-2 text-sm text-stone-600 dark:text-stone-400">
       纯静态全文检索，支持中文与代码关键字（仅索引已发布的公开文章）。
     </p>
   </header>
@@ -18,14 +18,14 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
     <!-- 开发模式下（尚未运行 build 生成 dist/pagefind 时）的友好提示 -->
     <div
       id="search-dev-notice"
-      class="hidden rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400"
+      class="hidden rounded-xl border border-dashed border-stone-300 bg-white/75 p-5 text-sm text-stone-600 dark:border-stone-700 dark:bg-stone-900/50 dark:text-stone-400"
     >
-      <p class="font-medium text-slate-800 dark:text-slate-200">
+      <p class="font-medium text-stone-800 dark:text-stone-200">
         当前处于开发模式（<code>pnpm dev</code>），Pagefind 静态索引尚未挂载
       </p>
       <p class="mt-1.5 leading-relaxed">
         Pagefind 会在编译时扫描最终 HTML 并生成全文索引。运行
-        <code class="rounded bg-slate-200/70 px-1.5 py-0.5 text-xs dark:bg-slate-800">pnpm build &amp;&amp; pnpm preview</code>
+        <code class="rounded bg-stone-200/70 px-1.5 py-0.5 text-xs dark:bg-stone-800">pnpm build &amp;&amp; pnpm preview</code>
         后，访问预览地址即可体验完整的毫秒级全文搜索。
       </p>
     </div>

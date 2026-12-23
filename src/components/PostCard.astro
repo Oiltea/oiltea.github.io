@@ -15,35 +15,41 @@ const postUrl = `/posts/${post.id}`;
 ---
 
 <article
-  class="group border-b border-slate-200/80 py-7 first:pt-2 last:border-b-0 dark:border-slate-800/80"
+  class="group -mx-4 rounded-2xl border-b border-stone-200/75 px-4 py-6 transition-colors duration-200 last:border-b-0 hover:bg-stone-200/35 dark:border-stone-800/75 dark:hover:bg-stone-900/55"
 >
-  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-    <time datetime={post.data.pubDate.toISOString()} class="tabular-nums">
+  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-stone-500 dark:text-stone-400">
+    <time datetime={post.data.pubDate.toISOString()} class="font-mono tabular-nums">
       {formatDate(post.data.pubDate)}
     </time>
-    <span>·</span>
+    <span class="text-stone-300 dark:text-stone-700">/</span>
     <a
       href={`/categories/${encodeURIComponent(post.data.category)}`}
-      class="font-medium text-slate-600 transition-colors hover:text-tea dark:text-slate-300 dark:hover:text-crema"
+      class="font-medium text-tea/90 transition-colors hover:text-tea dark:text-crema/90 dark:hover:text-crema"
     >
       {post.data.category}
     </a>
-    <span>·</span>
+    <span class="text-stone-300 dark:text-stone-700">/</span>
     <span>约 {readingMinutes} 分钟</span>
   </div>
 
-  <h2 class="mt-2.5 text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+  <h2 class="mt-2.5 text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
     <a
       href={postUrl}
-      class="transition-colors group-hover:text-tea dark:group-hover:text-crema"
+      class="inline-flex items-baseline gap-1.5 transition-colors group-hover:text-tea dark:group-hover:text-crema"
     >
-      {post.data.title}
+      <span>{post.data.title}</span>
+      <span
+        aria-hidden="true"
+        class="text-sm text-tea/0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-tea/70 dark:text-crema/0 dark:group-hover:text-crema/70"
+      >
+        →
+      </span>
     </a>
   </h2>
 
   {
     post.data.description && (
-      <p class="mt-2.5 line-clamp-2 text-sm leading-7 text-slate-600 dark:text-slate-400">
+      <p class="mt-2 line-clamp-2 text-[0.9375rem] leading-7 text-stone-600 dark:text-stone-400">
         {post.data.description}
       </p>
     )
@@ -51,11 +57,11 @@ const postUrl = `/posts/${post.id}`;
 
   {
     post.data.tags.length > 0 && (
-      <div class="mt-3.5 flex flex-wrap gap-2">
+      <div class="mt-3.5 flex flex-wrap gap-1.5">
         {post.data.tags.map((tag) => (
           <a
             href={`/tags/${encodeURIComponent(tag)}`}
-            class="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800/80 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+            class="rounded-md border border-stone-200/80 bg-white/70 px-2 py-0.5 text-xs text-stone-600 transition-colors hover:border-tea/35 hover:text-tea dark:border-stone-800 dark:bg-stone-900/70 dark:text-stone-400 dark:hover:border-crema/35 dark:hover:text-crema"
           >
             #{tag}
           </a>

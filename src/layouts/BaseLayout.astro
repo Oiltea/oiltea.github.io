@@ -35,9 +35,11 @@ const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link
       rel="alternate"
@@ -56,7 +58,12 @@ const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
       })();
     </script>
   </head>
-  <body class="flex min-h-screen flex-col">
+  <body class="relative flex min-h-screen flex-col">
+    <!-- 顶部极轻微的暖色柔光氛围层 -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-80 bg-[radial-gradient(65%_55%_at_50%_0%,rgba(140,82,40,0.06),transparent_72%)] dark:bg-[radial-gradient(65%_55%_at_50%_0%,rgba(229,181,114,0.07),transparent_72%)]"
+    />
     <Header />
     <main
       class:list={[

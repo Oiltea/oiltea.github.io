@@ -25,21 +25,21 @@ const isGiscusReady =
 
 <section
   aria-label="评论与留言"
-  class="mt-14 border-t border-slate-200/80 pt-10 dark:border-slate-800/80"
+  class="mt-14 border-t border-stone-200/80 pt-10 dark:border-stone-800/80"
 >
-  <h2 class="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+  <h2 class="font-serif text-lg font-semibold tracking-tight text-stone-900 dark:text-stone-100">
     评论与留言
   </h2>
 
   {
     comments.provider === "none" && (
-      <div class="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-400">
-        <p class="font-medium text-slate-800 dark:text-slate-200">
+      <div class="mt-4 rounded-xl border border-dashed border-stone-300 bg-white/70 p-5 text-sm text-stone-600 dark:border-stone-700 dark:bg-stone-900/40 dark:text-stone-400">
+        <p class="font-medium text-stone-800 dark:text-stone-200">
           评论区挂载点已就绪（当前为未启用状态）
         </p>
         <p class="mt-1.5 leading-relaxed">
-          在 <code class="rounded bg-slate-200/70 px-1.5 py-0.5 text-xs dark:bg-slate-800">src/config/site.ts</code> 中配置
-          <code class="rounded bg-slate-200/70 px-1.5 py-0.5 text-xs dark:bg-slate-800">comments.provider</code>
+          在 <code class="rounded bg-stone-200/70 px-1.5 py-0.5 text-xs dark:bg-stone-800">src/config/site.ts</code> 中配置
+          <code class="rounded bg-stone-200/70 px-1.5 py-0.5 text-xs dark:bg-stone-800">comments.provider</code>
           （支持 <strong>giscus</strong> / <strong>waline</strong> / <strong>twikoo</strong>）并填入参数即可启用。
         </p>
       </div>

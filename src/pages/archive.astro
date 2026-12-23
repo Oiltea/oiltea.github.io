@@ -7,11 +7,11 @@ const groups = groupPostsByYear(posts);
 ---
 
 <BaseLayout title="归档" description="按时间线浏览所有公开文章">
-  <header class="border-b border-slate-200/80 pb-6 dark:border-slate-800/80">
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
+  <header class="border-b border-stone-200/80 pb-6 dark:border-stone-800/80">
+    <h1 class="font-serif text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-100">
       归档
     </h1>
-    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+    <p class="mt-2 text-sm text-stone-600 dark:text-stone-400">
       共 {posts.length} 篇公开文章，按发布时间倒序排列。
     </p>
   </header>
@@ -21,32 +21,36 @@ const groups = groupPostsByYear(posts);
       groups.map((group) => (
         <section>
           <div class="mb-4 flex items-baseline gap-2.5">
-            <h2 class="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+            <h2 class="font-serif text-xl font-semibold tabular-nums text-stone-900 dark:text-stone-100">
               {group.year}
             </h2>
-            <span class="text-xs text-slate-400 dark:text-slate-500">
+            <span class="font-mono text-xs text-stone-400 dark:text-stone-500">
               {group.posts.length} 篇
             </span>
           </div>
 
-          <ul class="space-y-3 border-l border-slate-200 pl-5 dark:border-slate-800">
+          <ul class="space-y-3 border-l border-stone-200/90 pl-5 dark:border-stone-800">
             {group.posts.map((post) => (
-              <li class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4">
+              <li class="relative flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4">
+                <span
+                  aria-hidden="true"
+                  class="absolute top-2 -left-[1.5625rem] h-2 w-2 rounded-full border border-stone-300 bg-paper dark:border-stone-700 dark:bg-obsidian"
+                />
                 <time
                   datetime={post.data.pubDate.toISOString()}
-                  class="shrink-0 font-mono text-xs tabular-nums text-slate-400 dark:text-slate-500"
+                  class="shrink-0 font-mono text-xs tabular-nums text-stone-400 dark:text-stone-500"
                 >
                   {formatDate(post.data.pubDate).slice(5)}
                 </time>
                 <a
                   href={`/posts/${post.id}`}
-                  class="text-base font-medium text-slate-800 transition-colors hover:text-tea dark:text-slate-200 dark:hover:text-crema"
+                  class="text-base font-medium text-stone-800 transition-colors hover:text-tea dark:text-stone-200 dark:hover:text-crema"
                 >
                   {post.data.title}
                 </a>
                 <a
                   href={`/categories/${encodeURIComponent(post.data.category)}`}
-                  class="shrink-0 text-xs text-slate-400 transition-colors hover:text-slate-700 sm:ml-auto dark:text-slate-500 dark:hover:text-slate-300"
+                  class="shrink-0 text-xs text-stone-400 transition-colors hover:text-tea sm:ml-auto dark:text-stone-500 dark:hover:text-crema"
                 >
                   {post.data.category}
                 </a>

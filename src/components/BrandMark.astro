@@ -1,0 +1,85 @@
+---
+export interface Props {
+  class?: string;
+}
+
+const { class: className = "h-7 w-7" } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 32 32"
+  fill="none"
+  aria-hidden="true"
+  class:list={["brand-mark", className]}
+>
+  <!-- Poised drop of dark oil/tea (subtly dips on hover / falls on click) -->
+  <g class="brand-drop transition-transform duration-300 ease-out group-hover:translate-y-[1.4px]">
+    <path
+      d="M14.5 3.5C14.5 3.5 10.8 7.8 10.8 10.3C10.8 12.4 12.45 14 14.5 14C16.55 14 18.2 12.4 18.2 10.3C18.2 7.8 14.5 3.5 14.5 3.5Z"
+      fill="currentColor"
+    />
+    <path
+      d="M13 10.4C13 11.3 13.6 12.05 14.55 12.25"
+      class="stroke-crema dark:stroke-tea"
+      stroke-width="1.35"
+      stroke-linecap="round"
+    />
+  </g>
+  <!-- Minimalist porcelain teacup & saucer -->
+  <path
+    d="M22.2 17.8H24C25.7 17.8 27 19 27 20.6C27 22.2 25.6 23.3 23.7 23.3H21.6"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M6.8 16.8H22.2V18.6C22.2 22.8 18.9 25.9 14.5 25.9C10.1 25.9 6.8 22.8 6.8 18.6V16.8Z"
+    class="fill-white/85 dark:fill-stone-900/80"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M9.8 19.6H19.2"
+    class="stroke-tea dark:stroke-crema"
+    stroke-width="1.5"
+    stroke-linecap="round"
+  />
+  <path
+    d="M8.5 28.1H20.5"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+  />
+</svg>
+
+<style>
+  @keyframes oil-drip {
+    0% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    55% {
+      transform: translateY(6.5px) scale(0.88);
+      opacity: 0.9;
+    }
+    70% {
+      transform: translateY(7.5px) scale(0.6);
+      opacity: 0;
+    }
+    71% {
+      transform: translateY(-2px) scale(0.75);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  :global(.is-dripping) .brand-drop {
+    animation: oil-drip 620ms cubic-bezier(0.45, 0, 0.25, 1);
+  }
+</style>

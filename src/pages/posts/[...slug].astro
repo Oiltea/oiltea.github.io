@@ -57,37 +57,37 @@ const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
   >
     <article class="min-w-0" data-pagefind-body>
       <!-- 文章头部元信息 -->
-      <header class="border-b border-slate-200/80 pb-7 dark:border-slate-800/80">
-        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-          <time datetime={post.data.pubDate.toISOString()} class="tabular-nums">
+      <header class="border-b border-stone-200/80 pb-7 dark:border-stone-800/80">
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-stone-500 dark:text-stone-400">
+          <time datetime={post.data.pubDate.toISOString()} class="font-mono tabular-nums">
             {formatDate(post.data.pubDate)}
           </time>
           {
             post.data.updatedDate && (
               <>
-                <span>·</span>
+                <span class="text-stone-300 dark:text-stone-700">/</span>
                 <span>更新于 {formatDate(post.data.updatedDate)}</span>
               </>
             )
           }
-          <span>·</span>
+          <span class="text-stone-300 dark:text-stone-700">/</span>
           <a
             href={`/categories/${encodeURIComponent(post.data.category)}`}
-            class="font-medium text-slate-700 transition-colors hover:text-tea dark:text-slate-300 dark:hover:text-crema"
+            class="font-medium text-tea transition-colors hover:text-tea/80 dark:text-crema dark:hover:text-crema/80"
           >
             {post.data.category}
           </a>
-          <span>·</span>
+          <span class="text-stone-300 dark:text-stone-700">/</span>
           <span>约 {readingMinutes} 分钟阅读</span>
         </div>
 
-        <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
+        <h1 class="mt-3.5 font-serif text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-100">
           {post.data.title}
         </h1>
 
         {
           post.data.description && (
-            <p class="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-400">
+            <p class="mt-3 text-base leading-relaxed text-stone-600 dark:text-stone-400">
               {post.data.description}
             </p>
           )
@@ -95,11 +95,11 @@ const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
 
         {
           post.data.tags.length > 0 && (
-            <div class="mt-4 flex flex-wrap gap-2">
+            <div class="mt-4 flex flex-wrap gap-1.5">
               {post.data.tags.map((tag) => (
                 <a
                   href={`/tags/${encodeURIComponent(tag)}`}
-                  class="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700"
+                  class="rounded-md border border-stone-200/80 bg-white/75 px-2.5 py-0.5 text-xs text-stone-600 transition-colors hover:border-tea/35 hover:text-tea dark:border-stone-800 dark:bg-stone-900/70 dark:text-stone-300 dark:hover:border-crema/35 dark:hover:text-crema"
                 >
                   #{tag}
                 </a>
@@ -116,8 +116,29 @@ const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
       </div>
 
       <!-- Markdown 正文（含 KaTeX 数学公式与 Shiki 双主题代码高亮） -->
-      <div class="prose prose-slate mt-8 max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-a:no-underline hover:prose-a:underline dark:prose-invert">
+      <div class="prose prose-stone mt-8 max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-a:underline dark:prose-invert">
         <Content />
+      </div>
+
+      <!-- 文末极简油滴结束符 -->
+      <div
+        aria-hidden="true"
+        class="mt-12 flex items-center justify-center gap-3 text-stone-300 dark:text-stone-700"
+      >
+        <span class="h-px w-8 bg-current"></span>
+        <svg class="h-3.5 w-3.5 text-tea/60 dark:text-crema/60" viewBox="0 0 16 16" fill="none">
+          <path
+            d="M8 2.2C8 2.2 4.6 6.4 4.6 9.1C4.6 11 6.1 12.6 8 12.6C9.9 12.6 11.4 11 11.4 9.1C11.4 6.4 8 2.2 8 2.2Z"
+            fill="currentColor"
+          />
+          <path
+            d="M6.7 9.2C6.7 10 7.2 10.6 8 10.8"
+            class="stroke-paper dark:stroke-obsidian"
+            stroke-width="1.1"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span class="h-px w-8 bg-current"></span>
       </div>
 
       <!-- 上一篇 / 下一篇导航 -->
@@ -125,17 +146,17 @@ const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
         (prevPost || nextPost) && (
           <nav
             aria-label="相邻文章导航"
-            class="mt-14 grid gap-4 border-t border-slate-200/80 pt-8 sm:grid-cols-2 dark:border-slate-800/80"
+            class="mt-14 grid gap-4 border-t border-stone-200/80 pt-8 sm:grid-cols-2 dark:border-stone-800/80"
           >
             {prevPost ? (
               <a
                 href={`/posts/${prevPost.id}`}
-                class="group rounded-xl border border-slate-200/80 p-4 transition-colors hover:border-tea/40 dark:border-slate-800 dark:hover:border-crema/40"
+                class="group rounded-xl border border-stone-200/85 bg-white/70 p-4 transition-all hover:-translate-y-px hover:border-tea/40 hover:bg-white dark:border-stone-800 dark:bg-stone-900/45 dark:hover:border-crema/40 dark:hover:bg-stone-900/80"
               >
-                <span class="text-xs text-slate-400 dark:text-slate-500">
+                <span class="text-xs text-stone-400 dark:text-stone-500">
                   ← 上一篇
                 </span>
-                <p class="mt-1 text-sm font-medium text-slate-800 transition-colors group-hover:text-tea dark:text-slate-200 dark:group-hover:text-crema">
+                <p class="mt-1 text-sm font-medium text-stone-800 transition-colors group-hover:text-tea dark:text-stone-200 dark:group-hover:text-crema">
                   {prevPost.data.title}
                 </p>
               </a>
@@ -146,12 +167,12 @@ const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
             {nextPost && (
               <a
                 href={`/posts/${nextPost.id}`}
-                class="group rounded-xl border border-slate-200/80 p-4 text-right transition-colors hover:border-tea/40 dark:border-slate-800 dark:hover:border-crema/40"
+                class="group rounded-xl border border-stone-200/85 bg-white/70 p-4 text-right transition-all hover:-translate-y-px hover:border-tea/40 hover:bg-white dark:border-stone-800 dark:bg-stone-900/45 dark:hover:border-crema/40 dark:hover:bg-stone-900/80"
               >
-                <span class="text-xs text-slate-400 dark:text-slate-500">
+                <span class="text-xs text-stone-400 dark:text-stone-500">
                   下一篇 →
                 </span>
-                <p class="mt-1 text-sm font-medium text-slate-800 transition-colors group-hover:text-tea dark:text-slate-200 dark:group-hover:text-crema">
+                <p class="mt-1 text-sm font-medium text-stone-800 transition-colors group-hover:text-tea dark:text-stone-200 dark:group-hover:text-crema">
                   {nextPost.data.title}
                 </p>
               </a>
